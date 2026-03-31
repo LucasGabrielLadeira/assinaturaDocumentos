@@ -8,7 +8,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { Search, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { useRef } from "react";
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface TransferItem {
@@ -97,6 +98,15 @@ function Panel({
     const allSelected =
         filtered.length > 0 && filtered.every((it) => selected.has(it.id));
 
+    const parentRef = useRef<HTMLDivElement>(null);
+
+    const rowVirtualizer = useVirtualizer({
+        count: filtered.length,
+        getScrollElement: () => parentRef.current,
+        estimateSize: () => 40, // altura aproximada de cada item
+        overscan: 5,
+    });
+
     return (
         <div className="flex-1 flex flex-col gap-2">
             <p className="text-sm font-semibold text-foreground px-0.5">{title}</p>
@@ -121,36 +131,40 @@ function Panel({
 
                 {/* List */}
                 <div className="bg-background rounded-lg overflow-hidden shadow-sm">
-                    <ScrollArea className="h-[280px]">
-                        {filtered.length === 0 ? (
-                            <p className="text-center text-sm text-muted-foreground py-6">
-                                Nenhum resultado encontrado
-                            </p>
-                        ) : (
-                            filtered.map((item, idx) => (
-                                <div key={item.id}>
-                                    <label
-                                        className={cn(
-                                            "flex items-center gap-3 px-3 py-2.5 cursor-pointer select-none",
-                                            "hover:bg-muted/50 transition-colors"
-                                        )}
+                    <div ref={parentRef} className="h-[280px] overflow-auto">
+                        <div
+                            style={{
+                                height: `${rowVirtualizer.getTotalSize()}px`,
+                                position: "relative",
+                            }}
+                        >
+                            {rowVirtualizer.getVirtualItems().map((virtualRow) => {
+                                const item = filtered[virtualRow.index];
+
+                                return (
+                                    <div
+                                        key={item.id}
+                                        style={{
+                                            position: "absolute",
+                                            top: 0,
+                                            left: 0,
+                                            width: "100%",
+                                            transform: `translateY(${virtualRow.start}px)`,
+                                        }}
                                     >
-                                        <Checkbox
-                                            checked={selected.has(item.id)}
-                                            onCheckedChange={() => onToggle(item.id)}
-                                            onClick={(e: any) => e.stopPropagation()}
-                                        />
-                                        <span className="text-sm text-foreground truncate">
-                                            {item.label}
-                                        </span>
-                                    </label>
-                                    {idx < filtered.length - 1 && (
+                                        <label className="flex items-center gap-3 px-3 py-2.5 cursor-pointer hover:bg-muted/50">
+                                            <Checkbox
+                                                checked={selected.has(item.id)}
+                                                onCheckedChange={() => onToggle(item.id)}
+                                            />
+                                            <span className="text-sm truncate">{item.label}</span>
+                                        </label>
                                         <Separator className="opacity-50" />
-                                    )}
-                                </div>
-                            ))
-                        )}
-                    </ScrollArea>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

@@ -1,9 +1,8 @@
+// app/.../layout.tsx  ❗ SEM 'use client'
+
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import Header from '@/components/header'
-import Sidebar from '@/components/sidebar'
-import { TitleProvider } from '../../context/titleContext'
-
+import ClientLayout from './clientLayout'
 export default async function RelatoriosLayout({
     children,
 }: {
@@ -16,22 +15,8 @@ export default async function RelatoriosLayout({
     }
 
     return (
-
-        <TitleProvider>
-
-            <div className="h-screen flex bg-gray-100 overflow-hidden">
-                    <Sidebar />
-
-                    <div className="flex flex-1 flex-col overflow-hidden">
-                        <Header />
-
-                        <main className="flex-1 p-6 overflow-y-auto">
-                            {children}
-                        </main>
-                    </div>
-            </div>
-
-        </TitleProvider>
-
+        <ClientLayout>
+            {children}
+        </ClientLayout>
     )
 }

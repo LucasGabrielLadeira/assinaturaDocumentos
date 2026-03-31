@@ -23,12 +23,14 @@ import { Input } from '@/components/ui/input'
 
 type DataTableProps<TData, TValue> = {
     columns: ColumnDef<TData, TValue>[]
-    data: TData[]
+    data: TData[],
+    primaryColumnId?: string | null
 }
 
 export function DataTable<TData, TValue>({
     columns,
     data,
+    primaryColumnId = null
 }: DataTableProps<TData, TValue>) {
     const table = useReactTable({
         data,
@@ -75,8 +77,60 @@ export function DataTable<TData, TValue>({
                 </div>
             </div>
 
+            {/* MOBILE */}
+            <div className="md:hidden space-y-3">
+                {table.getRowModel().rows.map(row => {
+                    const primaryCell = row.getVisibleCells().find(
+                        cell => cell.column.id === primaryColumnId
+                    )
+
+                    return (
+                        <div
+                            key={row.id}
+                            className="rounded-xl border bg-white shadow-sm p-4 space-y-3"
+                        >
+                            {/* Título principal */}
+                            {primaryCell && (
+                                <div className="text-base text-center font-semibold">
+                                    {flexRender(
+                                        primaryCell.column.columnDef.cell,
+                                        primaryCell.getContext()
+                                    )}
+                                </div>
+                            )}
+
+                            {/* Restante dos campos */}
+                            <div className="space-y-1">
+                                {row.getVisibleCells()
+                                    .filter(cell => cell.column.id !== primaryColumnId)
+                                    .map(cell => (
+                                        <div
+                                            key={cell.id}
+                                            className="flex justify-between text-sm"
+                                        >
+                                            <span className="text-muted-foreground">
+                                                {flexRender(
+                                                    cell.column.columnDef.cell,
+                                                    cell.getContext()
+                                                )}
+                                            </span>
+
+                                            <span className="text-right">
+                                                {flexRender(
+                                                    cell.column.columnDef.cell,
+                                                    cell.getContext()
+                                                )}
+                                            </span>
+                                        </div>
+                                    ))}
+                            </div>
+                        </div>
+                    )
+                })}
+            </div>
+
             {/* Tabela */}
-            <div className="rounded-xl border bg-white shadow-sm">
+            <div className="hidden md:block rounded-xl border bg-white shadow-sm">
                 <Table>
                     <TableHeader>
                         {table.getHeaderGroups().map(headerGroup => (

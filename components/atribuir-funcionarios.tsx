@@ -83,8 +83,13 @@ export default function AtribuirFuncionarios({ id }: any) {
                 setAtribuidos(atribuidos.filter(item => !matriculas.includes(item)));
             }}
             onApply={(left, right) => {
-                atribuirUsuarios(id, atribuidos);
-                desatribuirUsuarios(id, desatribuidos);
+                if (atribuidos.length > 0) {
+                    atribuirUsuarios(id, atribuidos);
+                }
+
+                if (desatribuidos.length > 0) {
+                    desatribuirUsuarios(id, desatribuidos);
+                }
             }}
             onCancel={() => console.log("Cancelado")}
         />

@@ -4,15 +4,28 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuItem, DropdownMenuConten
 import { Button } from "@/components/ui/button";
 import { MoreHorizontal } from "lucide-react";
 import Link from "next/link";
+import { deleteDocumento } from "@/services/documentos";
 
 export type Documento = {
-  id: number;
-  titulo: string;
-  descricao: string;
-  assinaturas_count: number;
-  usuarios_count: number;
-};
-
+  id: number,
+  titulo: string,
+  descricao: string | null,
+  grupo_id: number,
+  documento: string,
+  status: "ATIVO" | "INATIVO",
+  created_at: string,
+  updated_at: string,
+  created_by: string,
+  assinaturas_count: number,
+  usuarios_count: number,
+  grupo: {
+    id: number
+    nome: string
+    status: "ATIVO" | "INATIVO",
+    created_at: string,
+    updated_at: string,
+  }
+}
 
 
 export const columns: ColumnDef<Documento>[] = [
@@ -27,6 +40,10 @@ export const columns: ColumnDef<Documento>[] = [
   {
     accessorKey: "descricao",
     header: "Descrição",
+  },
+  {
+    accessorKey: "grupo.nome",
+    header: "Grupo",
   },
   {
     accessorKey: "assinaturas_count",
@@ -58,7 +75,7 @@ export const columns: ColumnDef<Documento>[] = [
             </DropdownMenuItem>
 
             <DropdownMenuItem
-              onClick={() => onDelete(data)}
+              onClick={() => deleteDocumento(data.id)}
               className="text-red-500 focus:text-red-500"
             >
               Excluir
